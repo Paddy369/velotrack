@@ -1,0 +1,22 @@
+# Binaries & build output
+bin/
+dist/
+*.exe
+*.out
+*.test
+
+# Coverage
+coverage.txt
+coverage.html
+
+# Dependencies
+web/node_modules/
+web/.vite/
+
+# Local env & IDE
+.env
+.env.local
+.DS_Store
+.idea/
+.vscode/
+*.swp
