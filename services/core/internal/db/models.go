@@ -28,4 +28,5 @@ type Ride struct {
 	KmSplits        []byte    `json:"km_splits"`
 	SimplifiedRoute []byte    `json:"simplified_route"`
 	CreatedAt       time.Time `json:"created_at"`
+	Climbs          []byte    `json:"climbs"`
 }

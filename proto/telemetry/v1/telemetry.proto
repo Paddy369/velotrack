@@ -29,6 +29,19 @@ message GeoPoint {
   double longitude = 2;
   double elevation_m = 3;
   double distance_km = 4;
+  double grade_pct = 5;
+  double speed_kmh = 6;
+}
+
+message Climb {
+  int32 index = 1;
+  double start_km = 2;
+  double end_km = 3;
+  double length_m = 4;
+  double elevation_gain_m = 5;
+  double avg_grade_pct = 6;
+  double max_grade_pct = 7;
+  string category = 8;
 }
 
 message RideAnalysis {
@@ -41,4 +54,5 @@ message RideAnalysis {
   double max_speed_kmh = 7;
   repeated Split km_splits = 8;
   repeated GeoPoint simplified_route = 9;
+  repeated Climb climbs = 10;
 }

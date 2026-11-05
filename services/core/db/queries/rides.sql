@@ -15,9 +15,10 @@ INSERT INTO rides (
     avg_speed_kmh,
     max_speed_kmh,
     km_splits,
-    simplified_route
+    simplified_route,
+    climbs
 ) VALUES (
-    $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16
+    $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17
 )
 RETURNING *;
 

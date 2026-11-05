@@ -35,6 +35,19 @@ type geoPointDTO struct {
 	Lon        float64 `json:"lon"`
 	ElevationM float64 `json:"elevation_m"`
 	DistanceKm float64 `json:"distance_km"`
+	GradePct   float64 `json:"grade_pct"`
+	SpeedKmh   float64 `json:"speed_kmh"`
+}
+
+type climbDTO struct {
+	Index          int32   `json:"index"`
+	StartKm        float64 `json:"start_km"`
+	EndKm          float64 `json:"end_km"`
+	LengthM        float64 `json:"length_m"`
+	ElevationGainM float64 `json:"elevation_gain_m"`
+	AvgGradePct    float64 `json:"avg_grade_pct"`
+	MaxGradePct    float64 `json:"max_grade_pct"`
+	Category       string  `json:"category"`
 }
 
 type rideDetailResponse struct {
@@ -53,6 +66,7 @@ type rideDetailResponse struct {
 	MaxSpeedKmh     float64         `json:"max_speed_kmh"`
 	KmSplits        json.RawMessage `json:"km_splits"`
 	SimplifiedRoute json.RawMessage `json:"simplified_route"`
+	Climbs          json.RawMessage `json:"climbs"`
 	CreatedAt       time.Time       `json:"created_at"`
 }
 
@@ -111,7 +125,7 @@ func (s *Server) handleUploadRide(w http.ResponseWriter, r *http.Request) {
 		activityType = track.ActivityType
 	}
 
-	splitsJSON, routeJSON := marshalAnalysisJSON(analysis)
+	splitsJSON, routeJSON, climbsJSON := marshalAnalysisJSON(analysis)
 
 	ride, err := s.repo.CreateRide(r.Context(), db.CreateRideParams{
 		ID:              rideID,
@@ -130,6 +144,7 @@ func (s *Server) handleUploadRide(w http.ResponseWriter, r *http.Request) {
 		MaxSpeedKmh:     analysis.GetMaxSpeedKmh(),
 		KmSplits:        splitsJSON,
 		SimplifiedRoute: routeJSON,
+		Climbs:          climbsJSON,
 	})
 	if err != nil {
 		_ = s.store.DeleteGPX(r.Context(), objectKey)
@@ -252,7 +267,7 @@ func (s *Server) handleDownloadGPX(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(data)
 }
 
-func marshalAnalysisJSON(a *telemetryv1.RideAnalysis) ([]byte, []byte) {
+func marshalAnalysisJSON(a *telemetryv1.RideAnalysis) ([]byte, []byte, []byte) {
 	splits := make([]splitDTO, len(a.GetKmSplits()))
 	for i, sp := range a.GetKmSplits() {
 		splits[i] = splitDTO{
@@ -271,12 +286,29 @@ func marshalAnalysisJSON(a *telemetryv1.RideAnalysis) ([]byte, []byte) {
 			Lon:        pt.GetLongitude(),
 			ElevationM: pt.GetElevationM(),
 			DistanceKm: pt.GetDistanceKm(),
+			GradePct:   pt.GetGradePct(),
+			SpeedKmh:   pt.GetSpeedKmh(),
+		}
+	}
+
+	climbs := make([]climbDTO, len(a.GetClimbs()))
+	for i, cl := range a.GetClimbs() {
+		climbs[i] = climbDTO{
+			Index:          cl.GetIndex(),
+			StartKm:        cl.GetStartKm(),
+			EndKm:          cl.GetEndKm(),
+			LengthM:        cl.GetLengthM(),
+			ElevationGainM: cl.GetElevationGainM(),
+			AvgGradePct:    cl.GetAvgGradePct(),
+			MaxGradePct:    cl.GetMaxGradePct(),
+			Category:       cl.GetCategory(),
 		}
 	}
 
 	splitsJSON, _ := json.Marshal(splits)
 	routeJSON, _ := json.Marshal(route)
-	return splitsJSON, routeJSON
+	climbsJSON, _ := json.Marshal(climbs)
+	return splitsJSON, routeJSON, climbsJSON
 }
 
 func toRideDetailResponse(r db.Ride) rideDetailResponse {
@@ -296,6 +328,7 @@ func toRideDetailResponse(r db.Ride) rideDetailResponse {
 		MaxSpeedKmh:     r.MaxSpeedKmh,
 		KmSplits:        json.RawMessage(r.KmSplits),
 		SimplifiedRoute: json.RawMessage(r.SimplifiedRoute),
+		Climbs:          json.RawMessage(r.Climbs),
 		CreatedAt:       r.CreatedAt,
 	}
 }

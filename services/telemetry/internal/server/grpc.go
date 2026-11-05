@@ -75,6 +75,22 @@ func (s *TelemetryServer) AnalyzeTrack(stream grpc.ClientStreamingServer[telemet
 			Longitude:  pt.Lon,
 			ElevationM: pt.Elevation,
 			DistanceKm: pt.DistanceKm,
+			GradePct:   pt.GradePct,
+			SpeedKmh:   pt.SpeedKmh,
+		}
+	}
+
+	pbClimbs := make([]*telemetryv1.Climb, len(res.Climbs))
+	for i, cl := range res.Climbs {
+		pbClimbs[i] = &telemetryv1.Climb{
+			Index:          cl.Index,
+			StartKm:        cl.StartKm,
+			EndKm:          cl.EndKm,
+			LengthM:        cl.LengthM,
+			ElevationGainM: cl.ElevationGainM,
+			AvgGradePct:    cl.AvgGradePct,
+			MaxGradePct:    cl.MaxGradePct,
+			Category:       cl.Category,
 		}
 	}
 
@@ -82,6 +98,7 @@ func (s *TelemetryServer) AnalyzeTrack(stream grpc.ClientStreamingServer[telemet
 		"request_id", reqID,
 		"raw_points", len(points),
 		"simplified_points", len(pbRoute),
+		"climbs", len(pbClimbs),
 		"distance_km", res.DistanceKm,
 		"duration_ms", time.Since(start).Milliseconds(),
 	)
@@ -96,6 +113,7 @@ func (s *TelemetryServer) AnalyzeTrack(stream grpc.ClientStreamingServer[telemet
 		MaxSpeedKmh:     res.MaxSpeedKmh,
 		KmSplits:        pbSplits,
 		SimplifiedRoute: pbRoute,
+		Climbs:          pbClimbs,
 	})
 }
 

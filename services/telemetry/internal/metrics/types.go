@@ -23,6 +23,8 @@ type GeoPoint struct {
 	Lon        float64
 	Elevation  float64
 	DistanceKm float64
+	GradePct   float64
+	SpeedKmh   float64
 }
 
 type Analysis struct {
@@ -35,4 +37,5 @@ type Analysis struct {
 	MaxSpeedKmh     float64
 	Splits          []Split
 	SimplifiedRoute []GeoPoint
+	Climbs          []Climb
 }

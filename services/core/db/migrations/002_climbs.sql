@@ -1,0 +1,2 @@
+ALTER TABLE rides
+    ADD COLUMN IF NOT EXISTS climbs JSONB NOT NULL DEFAULT '[]'::jsonb;
