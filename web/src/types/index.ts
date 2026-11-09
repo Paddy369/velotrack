@@ -11,6 +11,19 @@ export interface GeoPoint {
   lon: number
   elevation_m: number
   distance_km: number
+  grade_pct: number
+  speed_kmh: number
+}
+
+export interface Climb {
+  index: number
+  start_km: number
+  end_km: number
+  length_m: number
+  elevation_gain_m: number
+  avg_grade_pct: number
+  max_grade_pct: number
+  category: string
 }
 
 export interface RideSummary {
@@ -33,4 +46,5 @@ export interface RideSummary {
 export interface RideDetail extends RideSummary {
   km_splits: Split[]
   simplified_route: GeoPoint[]
+  climbs: Climb[]
 }

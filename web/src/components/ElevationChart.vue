@@ -7,6 +7,10 @@ const props = defineProps<{
   points: GeoPoint[]
 }>()
 
+const emit = defineEmits<{
+  hover: [index: number | null]
+}>()
+
 const chartEl = ref<HTMLDivElement | null>(null)
 let chart: echarts.ECharts | null = null
 
@@ -14,38 +18,69 @@ function renderChart() {
   if (!chart) return
   const xData = props.points.map((p) => p.distance_km.toFixed(2))
   const eleData = props.points.map((p) => p.elevation_m)
+  const speedData = props.points.map((p) => p.speed_kmh ?? 0)
 
   chart.setOption({
     tooltip: {
       trigger: 'axis',
-      valueFormatter: (val: unknown) => `${val} m`
+      formatter: (params: unknown) => {
+        const items = Array.isArray(params) ? params : [params]
+        const idx = (items[0] as { dataIndex?: number })?.dataIndex ?? 0
+        const pt = props.points[idx]
+        if (!pt) return ''
+        return [
+          `<strong>${pt.distance_km.toFixed(2)} km</strong>`,
+          `Elevation: ${pt.elevation_m.toFixed(1)} m`,
+          `Grade: ${pt.grade_pct > 0 ? '+' : ''}${pt.grade_pct.toFixed(1)} %`,
+          `Speed: ${pt.speed_kmh.toFixed(1)} km/h`
+        ].join('<br/>')
+      }
     },
-    grid: { left: 48, right: 20, top: 18, bottom: 32 },
+    legend: { right: 16, top: 0, textStyle: { fontSize: 12 } },
+    grid: { left: 48, right: 48, top: 30, bottom: 32 },
     xAxis: {
       type: 'category',
       data: xData,
       name: 'km',
       boundaryGap: false
     },
-    yAxis: {
-      type: 'value',
-      name: 'm',
-      scale: true
-    },
+    yAxis: [
+      {
+        type: 'value',
+        name: 'Elev (m)',
+        scale: true
+      },
+      {
+        type: 'value',
+        name: 'km/h',
+        min: 0,
+        splitLine: { show: false }
+      }
+    ],
     series: [
       {
         name: 'Elevation',
         type: 'line',
+        yAxisIndex: 0,
         data: eleData,
         showSymbol: false,
         smooth: true,
         lineStyle: { color: '#e84e1b', width: 2 },
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(232, 78, 27, 0.28)' },
+            { offset: 0, color: 'rgba(232, 78, 27, 0.25)' },
             { offset: 1, color: 'rgba(232, 78, 27, 0.02)' }
           ])
         }
+      },
+      {
+        name: 'Speed',
+        type: 'line',
+        yAxisIndex: 1,
+        data: speedData,
+        showSymbol: false,
+        smooth: true,
+        lineStyle: { color: '#2563eb', width: 1.5, opacity: 0.75 }
       }
     ]
   })
@@ -58,6 +93,13 @@ function onResize() {
 onMounted(() => {
   if (!chartEl.value) return
   chart = echarts.init(chartEl.value)
+  chart.on('updateAxisPointer', (ev: unknown) => {
+    const info = (ev as { axesInfo?: Array<{ value?: number }> }).axesInfo
+    if (info && info.length > 0 && typeof info[0].value === 'number') {
+      emit('hover', info[0].value)
+    }
+  })
+  chart.on('globalout', () => emit('hover', null))
   renderChart()
   window.addEventListener('resize', onResize)
 })
@@ -73,19 +115,35 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="card">
-    <h3>Elevation Profile</h3>
+    <div class="chart-head">
+      <h3>Elevation &amp; Speed Profile</h3>
+      <span class="muted hint">Hover along the profile to track position on the map</span>
+    </div>
     <div ref="chartEl" class="chart-box" />
   </div>
 </template>
 
 <style scoped>
-h3 {
-  margin: 0 0 0.75rem;
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.chart-head h3 {
+  margin: 0;
   font-size: 1rem;
+}
+
+.hint {
+  font-size: 0.78rem;
 }
 
 .chart-box {
   width: 100%;
-  height: 240px;
+  height: 260px;
 }
 </style>

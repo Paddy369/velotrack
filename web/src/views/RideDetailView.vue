@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRidesStore } from '@/stores/rides'
 import { api, formatDate, formatDuration } from '@/api/client'
-import RideMap from '@/components/RideMap.vue'
+import RideMap, { type ColorMode } from '@/components/RideMap.vue'
 import ElevationChart from '@/components/ElevationChart.vue'
 import SplitsTable from '@/components/SplitsTable.vue'
 
 const route = useRoute()
 const router = useRouter()
 const store = useRidesStore()
+
+const colorMode = ref<ColorMode>('grade')
+const hoveredIdx = ref<number | null>(null)
 
 async function removeRide() {
   if (!store.currentRide) return
@@ -19,8 +22,7 @@ async function removeRide() {
 }
 
 onMounted(() => {
-  const id = String(route.params.id)
-  store.fetchRide(id)
+  store.fetchRide(String(route.params.id))
 })
 </script>
 
@@ -73,8 +75,43 @@ onMounted(() => {
       </div>
     </div>
 
-    <RideMap :points="store.currentRide.simplified_route" />
-    <ElevationChart :points="store.currentRide.simplified_route" />
+    <div class="map-controls">
+      <span class="muted">Route shading:</span>
+      <button class="btn" :class="{ active: colorMode === 'grade' }" @click="colorMode = 'grade'">Grade (%)</button>
+      <button class="btn" :class="{ active: colorMode === 'speed' }" @click="colorMode = 'speed'">Speed (km/h)</button>
+      <button class="btn" :class="{ active: colorMode === 'solid' }" @click="colorMode = 'solid'">Solid</button>
+    </div>
+
+    <RideMap
+      :points="store.currentRide.simplified_route"
+      :color-mode="colorMode"
+      :active-index="hoveredIdx"
+    />
+
+    <ElevationChart
+      :points="store.currentRide.simplified_route"
+      @hover="(idx) => (hoveredIdx = idx)"
+    />
+
+    <div v-if="store.currentRide.climbs && store.currentRide.climbs.length > 0" class="card">
+      <h3>Detected Climbs</h3>
+      <div class="climbs-grid num">
+        <div v-for="cl in store.currentRide.climbs" :key="cl.index" class="climb-item">
+          <div class="climb-top">
+            <strong>Climb #{{ cl.index }}</strong>
+            <span class="cat-badge">{{ cl.category }}</span>
+          </div>
+          <p class="muted climb-range">km {{ cl.start_km.toFixed(1) }} – {{ cl.end_km.toFixed(1) }}</p>
+          <div class="climb-stats">
+            <span>{{ (cl.length_m / 1000).toFixed(2) }} km</span>
+            <span>+{{ Math.round(cl.elevation_gain_m) }} m</span>
+            <span>{{ cl.avg_grade_pct.toFixed(1) }}% avg</span>
+            <span>{{ cl.max_grade_pct.toFixed(1) }}% max</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <SplitsTable :splits="store.currentRide.km_splits" />
   </div>
 </template>
@@ -140,5 +177,64 @@ onMounted(() => {
 
 .metric strong {
   font-size: 1.25rem;
+}
+
+.map-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+}
+
+.map-controls .btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: #fff7f4;
+}
+
+h3 {
+  margin: 0 0 0.8rem;
+  font-size: 1rem;
+}
+
+.climbs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.climb-item {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.8rem;
+}
+
+.climb-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cat-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.12rem 0.45rem;
+  border-radius: 4px;
+  background: #fff7f4;
+  color: var(--accent);
+  border: 1px solid #fed7aa;
+}
+
+.climb-range {
+  margin: 0.2rem 0 0.5rem;
+  font-size: 0.8rem;
+}
+
+.climb-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  font-size: 0.84rem;
+  font-weight: 500;
 }
 </style>
