@@ -8,25 +8,48 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
-type Ride struct {
+type Bike struct {
 	ID              uuid.UUID `json:"id"`
-	Title           string    `json:"title"`
-	Description     string    `json:"description"`
-	ActivityType    string    `json:"activity_type"`
-	DeviceName      string    `json:"device_name"`
-	StartedAt       time.Time `json:"started_at"`
-	GpxObjectKey    string    `json:"gpx_object_key"`
-	DistanceKm      float64   `json:"distance_km"`
-	MovingTimeSec   int64     `json:"moving_time_sec"`
-	ElapsedTimeSec  int64     `json:"elapsed_time_sec"`
-	ElevationGainM  float64   `json:"elevation_gain_m"`
-	ElevationLossM  float64   `json:"elevation_loss_m"`
-	AvgSpeedKmh     float64   `json:"avg_speed_kmh"`
-	MaxSpeedKmh     float64   `json:"max_speed_kmh"`
-	KmSplits        []byte    `json:"km_splits"`
-	SimplifiedRoute []byte    `json:"simplified_route"`
+	Name            string    `json:"name"`
+	Brand           string    `json:"brand"`
+	Model           string    `json:"model"`
+	BikeType        string    `json:"bike_type"`
+	WeightKg        float64   `json:"weight_kg"`
+	TotalDistanceKm float64   `json:"total_distance_km"`
 	CreatedAt       time.Time `json:"created_at"`
-	Climbs          []byte    `json:"climbs"`
+}
+
+type BikeComponent struct {
+	ID            uuid.UUID `json:"id"`
+	BikeID        uuid.UUID `json:"bike_id"`
+	Name          string    `json:"name"`
+	ComponentType string    `json:"component_type"`
+	DistanceKm    float64   `json:"distance_km"`
+	MaxDistanceKm float64   `json:"max_distance_km"`
+	InstalledAt   time.Time `json:"installed_at"`
+}
+
+type Ride struct {
+	ID              uuid.UUID   `json:"id"`
+	Title           string      `json:"title"`
+	Description     string      `json:"description"`
+	ActivityType    string      `json:"activity_type"`
+	DeviceName      string      `json:"device_name"`
+	StartedAt       time.Time   `json:"started_at"`
+	GpxObjectKey    string      `json:"gpx_object_key"`
+	DistanceKm      float64     `json:"distance_km"`
+	MovingTimeSec   int64       `json:"moving_time_sec"`
+	ElapsedTimeSec  int64       `json:"elapsed_time_sec"`
+	ElevationGainM  float64     `json:"elevation_gain_m"`
+	ElevationLossM  float64     `json:"elevation_loss_m"`
+	AvgSpeedKmh     float64     `json:"avg_speed_kmh"`
+	MaxSpeedKmh     float64     `json:"max_speed_kmh"`
+	KmSplits        []byte      `json:"km_splits"`
+	SimplifiedRoute []byte      `json:"simplified_route"`
+	CreatedAt       time.Time   `json:"created_at"`
+	Climbs          []byte      `json:"climbs"`
+	BikeID          pgtype.UUID `json:"bike_id"`
 }

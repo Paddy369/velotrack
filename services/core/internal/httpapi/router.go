@@ -17,6 +17,15 @@ type RideRepository interface {
 	GetRide(ctx context.Context, id uuid.UUID) (db.Ride, error)
 	ListRides(ctx context.Context, arg db.ListRidesParams) ([]db.ListRidesRow, error)
 	DeleteRide(ctx context.Context, id uuid.UUID) error
+	CreateBike(ctx context.Context, arg db.CreateBikeParams) (db.Bike, error)
+	ListBikes(ctx context.Context) ([]db.Bike, error)
+	DeleteBike(ctx context.Context, id uuid.UUID) error
+	AdjustBikeDistance(ctx context.Context, arg db.AdjustBikeDistanceParams) error
+	CreateBikeComponent(ctx context.Context, arg db.CreateBikeComponentParams) (db.BikeComponent, error)
+	ListAllBikeComponents(ctx context.Context) ([]db.BikeComponent, error)
+	AdjustBikeComponentsDistance(ctx context.Context, arg db.AdjustBikeComponentsDistanceParams) error
+	ResetBikeComponent(ctx context.Context, arg db.ResetBikeComponentParams) (db.BikeComponent, error)
+	DeleteBikeComponent(ctx context.Context, arg db.DeleteBikeComponentParams) error
 }
 
 type Server struct {
@@ -46,6 +55,13 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/v1/rides/{id}", s.handleGetRide)
 	mux.HandleFunc("DELETE /api/v1/rides/{id}", s.handleDeleteRide)
 	mux.HandleFunc("GET /api/v1/rides/{id}/gpx", s.handleDownloadGPX)
+
+	mux.HandleFunc("GET /api/v1/bikes", s.handleListBikes)
+	mux.HandleFunc("POST /api/v1/bikes", s.handleCreateBike)
+	mux.HandleFunc("DELETE /api/v1/bikes/{id}", s.handleDeleteBike)
+	mux.HandleFunc("POST /api/v1/bikes/{id}/components", s.handleAddBikeComponent)
+	mux.HandleFunc("POST /api/v1/bikes/{id}/components/{componentId}/reset", s.handleResetBikeComponent)
+	mux.HandleFunc("DELETE /api/v1/bikes/{id}/components/{componentId}", s.handleDeleteBikeComponent)
 
 	return withMiddleware(s.log, mux)
 }

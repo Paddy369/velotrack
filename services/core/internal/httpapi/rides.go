@@ -56,6 +56,7 @@ type rideDetailResponse struct {
 	Description     string          `json:"description"`
 	ActivityType    string          `json:"activity_type"`
 	DeviceName      string          `json:"device_name"`
+	BikeID          *uuid.UUID      `json:"bike_id,omitempty"`
 	StartedAt       time.Time       `json:"started_at"`
 	DistanceKm      float64         `json:"distance_km"`
 	MovingTimeSec   int64           `json:"moving_time_sec"`
@@ -125,6 +126,18 @@ func (s *Server) handleUploadRide(w http.ResponseWriter, r *http.Request) {
 		activityType = track.ActivityType
 	}
 
+	var bikeUUID pgtype.UUID
+	var parsedBikeID uuid.UUID
+	if rawBikeID := strings.TrimSpace(r.FormValue("bike_id")); rawBikeID != "" {
+		uid, err := uuid.Parse(rawBikeID)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "invalid bike_id")
+			return
+		}
+		parsedBikeID = uid
+		bikeUUID = pgtype.UUID{Bytes: uid, Valid: true}
+	}
+
 	splitsJSON, routeJSON, climbsJSON := marshalAnalysisJSON(analysis)
 
 	ride, err := s.repo.CreateRide(r.Context(), db.CreateRideParams{
@@ -133,6 +146,7 @@ func (s *Server) handleUploadRide(w http.ResponseWriter, r *http.Request) {
 		Description:     strings.TrimSpace(r.FormValue("description")),
 		ActivityType:    activityType,
 		DeviceName:      track.Creator,
+		BikeID:          bikeUUID,
 		StartedAt:       track.StartedAt,
 		GpxObjectKey:    objectKey,
 		DistanceKm:      analysis.GetDistanceKm(),
@@ -151,6 +165,17 @@ func (s *Server) handleUploadRide(w http.ResponseWriter, r *http.Request) {
 		s.log.Error("failed saving ride", "request_id", RequestIDFromContext(r.Context()), "error", err)
 		writeError(w, http.StatusInternalServerError, "failed to save ride")
 		return
+	}
+
+	if bikeUUID.Valid && analysis.GetDistanceKm() > 0 {
+		_ = s.repo.AdjustBikeDistance(r.Context(), db.AdjustBikeDistanceParams{
+			ID:              parsedBikeID,
+			TotalDistanceKm: analysis.GetDistanceKm(),
+		})
+		_ = s.repo.AdjustBikeComponentsDistance(r.Context(), db.AdjustBikeComponentsDistanceParams{
+			BikeID:     parsedBikeID,
+			DistanceKm: analysis.GetDistanceKm(),
+		})
 	}
 
 	writeJSON(w, http.StatusCreated, toRideDetailResponse(ride))
@@ -181,6 +206,11 @@ func (s *Server) handleListRides(w http.ResponseWriter, r *http.Request) {
 	}
 	if search := strings.TrimSpace(q.Get("q")); search != "" {
 		params.Search = pgtype.Text{String: search, Valid: true}
+	}
+	if rawBikeID := strings.TrimSpace(q.Get("bike_id")); rawBikeID != "" {
+		if uid, err := uuid.Parse(rawBikeID); err == nil {
+			params.BikeID = pgtype.UUID{Bytes: uid, Valid: true}
+		}
 	}
 
 	rides, err := s.repo.ListRides(r.Context(), params)
@@ -233,6 +263,17 @@ func (s *Server) handleDeleteRide(w http.ResponseWriter, r *http.Request) {
 	if err := s.repo.DeleteRide(r.Context(), id); err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to delete ride")
 		return
+	}
+	if ride.BikeID.Valid && ride.DistanceKm > 0 {
+		bikeUUID := uuid.UUID(ride.BikeID.Bytes)
+		_ = s.repo.AdjustBikeDistance(r.Context(), db.AdjustBikeDistanceParams{
+			ID:              bikeUUID,
+			TotalDistanceKm: -ride.DistanceKm,
+		})
+		_ = s.repo.AdjustBikeComponentsDistance(r.Context(), db.AdjustBikeComponentsDistanceParams{
+			BikeID:     bikeUUID,
+			DistanceKm: -ride.DistanceKm,
+		})
 	}
 	_ = s.store.DeleteGPX(r.Context(), ride.GpxObjectKey)
 
@@ -312,12 +353,18 @@ func marshalAnalysisJSON(a *telemetryv1.RideAnalysis) ([]byte, []byte, []byte) {
 }
 
 func toRideDetailResponse(r db.Ride) rideDetailResponse {
+	var bikeID *uuid.UUID
+	if r.BikeID.Valid {
+		uid := uuid.UUID(r.BikeID.Bytes)
+		bikeID = &uid
+	}
 	return rideDetailResponse{
 		ID:              r.ID,
 		Title:           r.Title,
 		Description:     r.Description,
 		ActivityType:    r.ActivityType,
 		DeviceName:      r.DeviceName,
+		BikeID:          bikeID,
 		StartedAt:       r.StartedAt,
 		DistanceKm:      r.DistanceKm,
 		MovingTimeSec:   r.MovingTimeSec,

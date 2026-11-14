@@ -5,6 +5,7 @@ INSERT INTO rides (
     description,
     activity_type,
     device_name,
+    bike_id,
     started_at,
     gpx_object_key,
     distance_km,
@@ -18,7 +19,7 @@ INSERT INTO rides (
     simplified_route,
     climbs
 ) VALUES (
-    $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17
+    $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18
 )
 RETURNING *;
 
@@ -33,6 +34,7 @@ SELECT
     description,
     activity_type,
     device_name,
+    bike_id,
     started_at,
     gpx_object_key,
     distance_km,
@@ -48,6 +50,7 @@ WHERE
     (sqlc.narg('activity_type')::text IS NULL OR activity_type = sqlc.narg('activity_type'))
     AND (sqlc.narg('min_distance_km')::double precision IS NULL OR distance_km >= sqlc.narg('min_distance_km'))
     AND (sqlc.narg('search')::text IS NULL OR title ILIKE '%' || sqlc.narg('search') || '%')
+    AND (sqlc.narg('bike_id')::uuid IS NULL OR bike_id = sqlc.narg('bike_id'))
 ORDER BY started_at DESC
 LIMIT $1 OFFSET $2;
 

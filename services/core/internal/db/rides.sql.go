@@ -20,6 +20,7 @@ INSERT INTO rides (
     description,
     activity_type,
     device_name,
+    bike_id,
     started_at,
     gpx_object_key,
     distance_km,
@@ -33,29 +34,30 @@ INSERT INTO rides (
     simplified_route,
     climbs
 ) VALUES (
-    $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17
+    $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18
 )
-RETURNING id, title, description, activity_type, device_name, started_at, gpx_object_key, distance_km, moving_time_sec, elapsed_time_sec, elevation_gain_m, elevation_loss_m, avg_speed_kmh, max_speed_kmh, km_splits, simplified_route, created_at, climbs
+RETURNING id, title, description, activity_type, device_name, started_at, gpx_object_key, distance_km, moving_time_sec, elapsed_time_sec, elevation_gain_m, elevation_loss_m, avg_speed_kmh, max_speed_kmh, km_splits, simplified_route, created_at, climbs, bike_id
 `
 
 type CreateRideParams struct {
-	ID              uuid.UUID `json:"id"`
-	Title           string    `json:"title"`
-	Description     string    `json:"description"`
-	ActivityType    string    `json:"activity_type"`
-	DeviceName      string    `json:"device_name"`
-	StartedAt       time.Time `json:"started_at"`
-	GpxObjectKey    string    `json:"gpx_object_key"`
-	DistanceKm      float64   `json:"distance_km"`
-	MovingTimeSec   int64     `json:"moving_time_sec"`
-	ElapsedTimeSec  int64     `json:"elapsed_time_sec"`
-	ElevationGainM  float64   `json:"elevation_gain_m"`
-	ElevationLossM  float64   `json:"elevation_loss_m"`
-	AvgSpeedKmh     float64   `json:"avg_speed_kmh"`
-	MaxSpeedKmh     float64   `json:"max_speed_kmh"`
-	KmSplits        []byte    `json:"km_splits"`
-	SimplifiedRoute []byte    `json:"simplified_route"`
-	Climbs          []byte    `json:"climbs"`
+	ID              uuid.UUID   `json:"id"`
+	Title           string      `json:"title"`
+	Description     string      `json:"description"`
+	ActivityType    string      `json:"activity_type"`
+	DeviceName      string      `json:"device_name"`
+	BikeID          pgtype.UUID `json:"bike_id"`
+	StartedAt       time.Time   `json:"started_at"`
+	GpxObjectKey    string      `json:"gpx_object_key"`
+	DistanceKm      float64     `json:"distance_km"`
+	MovingTimeSec   int64       `json:"moving_time_sec"`
+	ElapsedTimeSec  int64       `json:"elapsed_time_sec"`
+	ElevationGainM  float64     `json:"elevation_gain_m"`
+	ElevationLossM  float64     `json:"elevation_loss_m"`
+	AvgSpeedKmh     float64     `json:"avg_speed_kmh"`
+	MaxSpeedKmh     float64     `json:"max_speed_kmh"`
+	KmSplits        []byte      `json:"km_splits"`
+	SimplifiedRoute []byte      `json:"simplified_route"`
+	Climbs          []byte      `json:"climbs"`
 }
 
 func (q *Queries) CreateRide(ctx context.Context, arg CreateRideParams) (Ride, error) {
@@ -65,6 +67,7 @@ func (q *Queries) CreateRide(ctx context.Context, arg CreateRideParams) (Ride, e
 		arg.Description,
 		arg.ActivityType,
 		arg.DeviceName,
+		arg.BikeID,
 		arg.StartedAt,
 		arg.GpxObjectKey,
 		arg.DistanceKm,
@@ -98,6 +101,7 @@ func (q *Queries) CreateRide(ctx context.Context, arg CreateRideParams) (Ride, e
 		&i.SimplifiedRoute,
 		&i.CreatedAt,
 		&i.Climbs,
+		&i.BikeID,
 	)
 	return i, err
 }
@@ -113,7 +117,7 @@ func (q *Queries) DeleteRide(ctx context.Context, id uuid.UUID) error {
 }
 
 const getRide = `-- name: GetRide :one
-SELECT id, title, description, activity_type, device_name, started_at, gpx_object_key, distance_km, moving_time_sec, elapsed_time_sec, elevation_gain_m, elevation_loss_m, avg_speed_kmh, max_speed_kmh, km_splits, simplified_route, created_at, climbs FROM rides
+SELECT id, title, description, activity_type, device_name, started_at, gpx_object_key, distance_km, moving_time_sec, elapsed_time_sec, elevation_gain_m, elevation_loss_m, avg_speed_kmh, max_speed_kmh, km_splits, simplified_route, created_at, climbs, bike_id FROM rides
 WHERE id = $1
 `
 
@@ -139,6 +143,7 @@ func (q *Queries) GetRide(ctx context.Context, id uuid.UUID) (Ride, error) {
 		&i.SimplifiedRoute,
 		&i.CreatedAt,
 		&i.Climbs,
+		&i.BikeID,
 	)
 	return i, err
 }
@@ -150,6 +155,7 @@ SELECT
     description,
     activity_type,
     device_name,
+    bike_id,
     started_at,
     gpx_object_key,
     distance_km,
@@ -165,6 +171,7 @@ WHERE
     ($3::text IS NULL OR activity_type = $3)
     AND ($4::double precision IS NULL OR distance_km >= $4)
     AND ($5::text IS NULL OR title ILIKE '%' || $5 || '%')
+    AND ($6::uuid IS NULL OR bike_id = $6)
 ORDER BY started_at DESC
 LIMIT $1 OFFSET $2
 `
@@ -175,24 +182,26 @@ type ListRidesParams struct {
 	ActivityType  pgtype.Text   `json:"activity_type"`
 	MinDistanceKm pgtype.Float8 `json:"min_distance_km"`
 	Search        pgtype.Text   `json:"search"`
+	BikeID        pgtype.UUID   `json:"bike_id"`
 }
 
 type ListRidesRow struct {
-	ID             uuid.UUID `json:"id"`
-	Title          string    `json:"title"`
-	Description    string    `json:"description"`
-	ActivityType   string    `json:"activity_type"`
-	DeviceName     string    `json:"device_name"`
-	StartedAt      time.Time `json:"started_at"`
-	GpxObjectKey   string    `json:"gpx_object_key"`
-	DistanceKm     float64   `json:"distance_km"`
-	MovingTimeSec  int64     `json:"moving_time_sec"`
-	ElapsedTimeSec int64     `json:"elapsed_time_sec"`
-	ElevationGainM float64   `json:"elevation_gain_m"`
-	ElevationLossM float64   `json:"elevation_loss_m"`
-	AvgSpeedKmh    float64   `json:"avg_speed_kmh"`
-	MaxSpeedKmh    float64   `json:"max_speed_kmh"`
-	CreatedAt      time.Time `json:"created_at"`
+	ID             uuid.UUID   `json:"id"`
+	Title          string      `json:"title"`
+	Description    string      `json:"description"`
+	ActivityType   string      `json:"activity_type"`
+	DeviceName     string      `json:"device_name"`
+	BikeID         pgtype.UUID `json:"bike_id"`
+	StartedAt      time.Time   `json:"started_at"`
+	GpxObjectKey   string      `json:"gpx_object_key"`
+	DistanceKm     float64     `json:"distance_km"`
+	MovingTimeSec  int64       `json:"moving_time_sec"`
+	ElapsedTimeSec int64       `json:"elapsed_time_sec"`
+	ElevationGainM float64     `json:"elevation_gain_m"`
+	ElevationLossM float64     `json:"elevation_loss_m"`
+	AvgSpeedKmh    float64     `json:"avg_speed_kmh"`
+	MaxSpeedKmh    float64     `json:"max_speed_kmh"`
+	CreatedAt      time.Time   `json:"created_at"`
 }
 
 func (q *Queries) ListRides(ctx context.Context, arg ListRidesParams) ([]ListRidesRow, error) {
@@ -202,6 +211,7 @@ func (q *Queries) ListRides(ctx context.Context, arg ListRidesParams) ([]ListRid
 		arg.ActivityType,
 		arg.MinDistanceKm,
 		arg.Search,
+		arg.BikeID,
 	)
 	if err != nil {
 		return nil, err
@@ -216,6 +226,7 @@ func (q *Queries) ListRides(ctx context.Context, arg ListRidesParams) ([]ListRid
 			&i.Description,
 			&i.ActivityType,
 			&i.DeviceName,
+			&i.BikeID,
 			&i.StartedAt,
 			&i.GpxObjectKey,
 			&i.DistanceKm,
