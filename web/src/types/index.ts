@@ -26,12 +26,35 @@ export interface Climb {
   category: string
 }
 
+export interface BikeComponent {
+  id: string
+  bike_id: string
+  name: string
+  component_type: string
+  distance_km: number
+  max_distance_km: number
+  installed_at: string
+}
+
+export interface Bike {
+  id: string
+  name: string
+  brand: string
+  model: string
+  bike_type: string
+  weight_kg: number
+  total_distance_km: number
+  created_at: string
+  components: BikeComponent[]
+}
+
 export interface RideSummary {
   id: string
   title: string
   description: string
   activity_type: string
   device_name: string
+  bike_id?: string
   started_at: string
   distance_km: number
   moving_time_sec: number

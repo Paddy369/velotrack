@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRidesStore } from '@/stores/rides'
+import { useBikesStore } from '@/stores/bikes'
 
 const emit = defineEmits<{
   close: []
@@ -8,13 +9,21 @@ const emit = defineEmits<{
 }>()
 
 const store = useRidesStore()
+const bikesStore = useBikesStore()
 const file = ref<File | null>(null)
 const title = ref('')
 const description = ref('')
 const activityType = ref('')
+const bikeId = ref('')
 const dragging = ref(false)
 const submitting = ref(false)
 const errorMsg = ref<string | null>(null)
+
+onMounted(() => {
+  if (bikesStore.bikes.length === 0) {
+    bikesStore.fetchBikes()
+  }
+})
 
 function onFileChange(e: Event) {
   const input = e.target as HTMLInputElement
@@ -53,6 +62,7 @@ async function submit() {
     if (title.value.trim()) fd.append('title', title.value.trim())
     if (description.value.trim()) fd.append('description', description.value.trim())
     if (activityType.value) fd.append('activity_type', activityType.value)
+    if (bikeId.value) fd.append('bike_id', bikeId.value)
 
     const ride = await store.uploadRide(fd)
     emit('uploaded', ride.id)
@@ -98,6 +108,16 @@ async function submit() {
             <option value="running">Running</option>
             <option value="hiking">Hiking</option>
             <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div v-if="bikesStore.bikes.length > 0" class="field">
+          <label for="ride-bike">Bike (optional)</label>
+          <select id="ride-bike" v-model="bikeId">
+            <option value="">None</option>
+            <option v-for="b in bikesStore.bikes" :key="b.id" :value="b.id">
+              {{ b.name }} ({{ b.bike_type }})
+            </option>
           </select>
         </div>
 

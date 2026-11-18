@@ -1,4 +1,4 @@
-import type { RideDetail, RideSummary } from '@/types'
+import type { Bike, BikeComponent, RideDetail, RideSummary } from '@/types'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
 
@@ -58,6 +58,54 @@ export const api = {
 
   gpxDownloadUrl(id: string): string {
     return `${BASE_URL}/api/v1/rides/${encodeURIComponent(id)}/gpx`
+  },
+
+  async listBikes(): Promise<Bike[]> {
+    const data = await request<{ bikes: Bike[] }>('/api/v1/bikes')
+    return data.bikes ?? []
+  },
+
+  async createBike(payload: {
+    name: string
+    brand: string
+    model: string
+    bike_type: string
+    weight_kg: number
+  }): Promise<Bike> {
+    return request<Bike>('/api/v1/bikes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+  },
+
+  async deleteBike(id: string): Promise<void> {
+    return request<void>(`/api/v1/bikes/${encodeURIComponent(id)}`, { method: 'DELETE' })
+  },
+
+  async addBikeComponent(
+    bikeId: string,
+    payload: { name: string; component_type: string; distance_km: number; max_distance_km: number }
+  ): Promise<BikeComponent> {
+    return request<BikeComponent>(`/api/v1/bikes/${encodeURIComponent(bikeId)}/components`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+  },
+
+  async resetBikeComponent(bikeId: string, componentId: string): Promise<BikeComponent> {
+    return request<BikeComponent>(
+      `/api/v1/bikes/${encodeURIComponent(bikeId)}/components/${encodeURIComponent(componentId)}/reset`,
+      { method: 'POST' }
+    )
+  },
+
+  async deleteBikeComponent(bikeId: string, componentId: string): Promise<void> {
+    return request<void>(
+      `/api/v1/bikes/${encodeURIComponent(bikeId)}/components/${encodeURIComponent(componentId)}`,
+      { method: 'DELETE' }
+    )
   }
 }
 
