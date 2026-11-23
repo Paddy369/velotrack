@@ -82,11 +82,12 @@ func Analyze(points []Point) Analysis {
 		lossM      float64
 		splits     []Split
 		climbs     []Climb
+		sensors    SensorSummary
 		simplified []GeoPoint
 		wg         sync.WaitGroup
 	)
 
-	wg.Add(4)
+	wg.Add(5)
 	go func() {
 		defer wg.Done()
 		gainM, lossM = ComputeElevationGainLoss(smoothedEle, elevationDeadbandM)
@@ -104,6 +105,11 @@ func Analyze(points []Point) Analysis {
 
 	go func() {
 		defer wg.Done()
+		sensors = ComputeSensors(points)
+	}()
+
+	go func() {
+		defer wg.Done()
 		route := make([]GeoPoint, n)
 		for i := range points {
 			route[i] = GeoPoint{
@@ -113,6 +119,9 @@ func Analyze(points []Point) Analysis {
 				DistanceKm: round3(cumDistM[i] / 1000.0),
 				GradePct:   grades[i],
 				SpeedKmh:   round1(segSpeeds[i]),
+				HeartRate:  points[i].HeartRate,
+				Cadence:    points[i].Cadence,
+				Power:      points[i].Power,
 			}
 		}
 		simplified = SimplifyToTarget(route, maxSimplifiedPoints)
@@ -131,6 +140,7 @@ func Analyze(points []Point) Analysis {
 		Splits:          splits,
 		SimplifiedRoute: simplified,
 		Climbs:          climbs,
+		Sensors:         sensors,
 	}
 }
 

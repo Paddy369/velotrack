@@ -31,6 +31,9 @@ message GeoPoint {
   double distance_km = 4;
   double grade_pct = 5;
   double speed_kmh = 6;
+  int32 heart_rate_bpm = 7;
+  int32 cadence_rpm = 8;
+  int32 power_watts = 9;
 }
 
 message Climb {
@@ -44,6 +47,22 @@ message Climb {
   string category = 8;
 }
 
+message ZoneBucket {
+  string label = 1;
+  int64 duration_sec = 2;
+  double percentage = 3;
+}
+
+message SensorSummary {
+  int32 avg_heart_rate_bpm = 1;
+  int32 max_heart_rate_bpm = 2;
+  int32 avg_cadence_rpm = 3;
+  int32 avg_power_watts = 4;
+  int32 max_power_watts = 5;
+  repeated ZoneBucket hr_zones = 6;
+  repeated ZoneBucket power_zones = 7;
+}
+
 message RideAnalysis {
   double distance_km = 1;
   int64 moving_time_sec = 2;
@@ -55,4 +74,5 @@ message RideAnalysis {
   repeated Split km_splits = 8;
   repeated GeoPoint simplified_route = 9;
   repeated Climb climbs = 10;
+  SensorSummary sensors = 11;
 }

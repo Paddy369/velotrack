@@ -32,11 +32,12 @@ INSERT INTO rides (
     max_speed_kmh,
     km_splits,
     simplified_route,
-    climbs
+    climbs,
+    sensor_summary
 ) VALUES (
-    $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18
+    $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19
 )
-RETURNING id, title, description, activity_type, device_name, started_at, gpx_object_key, distance_km, moving_time_sec, elapsed_time_sec, elevation_gain_m, elevation_loss_m, avg_speed_kmh, max_speed_kmh, km_splits, simplified_route, created_at, climbs, bike_id
+RETURNING id, title, description, activity_type, device_name, started_at, gpx_object_key, distance_km, moving_time_sec, elapsed_time_sec, elevation_gain_m, elevation_loss_m, avg_speed_kmh, max_speed_kmh, km_splits, simplified_route, created_at, climbs, bike_id, sensor_summary
 `
 
 type CreateRideParams struct {
@@ -58,6 +59,7 @@ type CreateRideParams struct {
 	KmSplits        []byte      `json:"km_splits"`
 	SimplifiedRoute []byte      `json:"simplified_route"`
 	Climbs          []byte      `json:"climbs"`
+	SensorSummary   []byte      `json:"sensor_summary"`
 }
 
 func (q *Queries) CreateRide(ctx context.Context, arg CreateRideParams) (Ride, error) {
@@ -80,6 +82,7 @@ func (q *Queries) CreateRide(ctx context.Context, arg CreateRideParams) (Ride, e
 		arg.KmSplits,
 		arg.SimplifiedRoute,
 		arg.Climbs,
+		arg.SensorSummary,
 	)
 	var i Ride
 	err := row.Scan(
@@ -102,6 +105,7 @@ func (q *Queries) CreateRide(ctx context.Context, arg CreateRideParams) (Ride, e
 		&i.CreatedAt,
 		&i.Climbs,
 		&i.BikeID,
+		&i.SensorSummary,
 	)
 	return i, err
 }
@@ -117,7 +121,7 @@ func (q *Queries) DeleteRide(ctx context.Context, id uuid.UUID) error {
 }
 
 const getRide = `-- name: GetRide :one
-SELECT id, title, description, activity_type, device_name, started_at, gpx_object_key, distance_km, moving_time_sec, elapsed_time_sec, elevation_gain_m, elevation_loss_m, avg_speed_kmh, max_speed_kmh, km_splits, simplified_route, created_at, climbs, bike_id FROM rides
+SELECT id, title, description, activity_type, device_name, started_at, gpx_object_key, distance_km, moving_time_sec, elapsed_time_sec, elevation_gain_m, elevation_loss_m, avg_speed_kmh, max_speed_kmh, km_splits, simplified_route, created_at, climbs, bike_id, sensor_summary FROM rides
 WHERE id = $1
 `
 
@@ -144,6 +148,7 @@ func (q *Queries) GetRide(ctx context.Context, id uuid.UUID) (Ride, error) {
 		&i.CreatedAt,
 		&i.Climbs,
 		&i.BikeID,
+		&i.SensorSummary,
 	)
 	return i, err
 }

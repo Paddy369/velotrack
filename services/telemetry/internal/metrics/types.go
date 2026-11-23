@@ -25,6 +25,9 @@ type GeoPoint struct {
 	DistanceKm float64
 	GradePct   float64
 	SpeedKmh   float64
+	HeartRate  int32
+	Cadence    int32
+	Power      int32
 }
 
 type Analysis struct {
@@ -38,4 +41,5 @@ type Analysis struct {
 	Splits          []Split
 	SimplifiedRoute []GeoPoint
 	Climbs          []Climb
+	Sensors         SensorSummary
 }

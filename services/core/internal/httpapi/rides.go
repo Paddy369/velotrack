@@ -31,12 +31,31 @@ type splitDTO struct {
 }
 
 type geoPointDTO struct {
-	Lat        float64 `json:"lat"`
-	Lon        float64 `json:"lon"`
-	ElevationM float64 `json:"elevation_m"`
-	DistanceKm float64 `json:"distance_km"`
-	GradePct   float64 `json:"grade_pct"`
-	SpeedKmh   float64 `json:"speed_kmh"`
+	Lat          float64 `json:"lat"`
+	Lon          float64 `json:"lon"`
+	ElevationM   float64 `json:"elevation_m"`
+	DistanceKm   float64 `json:"distance_km"`
+	GradePct     float64 `json:"grade_pct"`
+	SpeedKmh     float64 `json:"speed_kmh"`
+	HeartRateBpm int32   `json:"heart_rate_bpm,omitempty"`
+	CadenceRpm   int32   `json:"cadence_rpm,omitempty"`
+	PowerWatts   int32   `json:"power_watts,omitempty"`
+}
+
+type zoneBucketDTO struct {
+	Label       string  `json:"label"`
+	DurationSec int64   `json:"duration_sec"`
+	Percentage  float64 `json:"percentage"`
+}
+
+type sensorSummaryDTO struct {
+	AvgHeartRateBpm int32           `json:"avg_heart_rate_bpm"`
+	MaxHeartRateBpm int32           `json:"max_heart_rate_bpm"`
+	AvgCadenceRpm   int32           `json:"avg_cadence_rpm"`
+	AvgPowerWatts   int32           `json:"avg_power_watts"`
+	MaxPowerWatts   int32           `json:"max_power_watts"`
+	HRZones         []zoneBucketDTO `json:"hr_zones"`
+	PowerZones      []zoneBucketDTO `json:"power_zones"`
 }
 
 type climbDTO struct {
@@ -68,6 +87,7 @@ type rideDetailResponse struct {
 	KmSplits        json.RawMessage `json:"km_splits"`
 	SimplifiedRoute json.RawMessage `json:"simplified_route"`
 	Climbs          json.RawMessage `json:"climbs"`
+	Sensors         json.RawMessage `json:"sensors"`
 	CreatedAt       time.Time       `json:"created_at"`
 }
 
@@ -138,7 +158,7 @@ func (s *Server) handleUploadRide(w http.ResponseWriter, r *http.Request) {
 		bikeUUID = pgtype.UUID{Bytes: uid, Valid: true}
 	}
 
-	splitsJSON, routeJSON, climbsJSON := marshalAnalysisJSON(analysis)
+	splitsJSON, routeJSON, climbsJSON, sensorsJSON := marshalAnalysisJSON(analysis)
 
 	ride, err := s.repo.CreateRide(r.Context(), db.CreateRideParams{
 		ID:              rideID,
@@ -159,6 +179,7 @@ func (s *Server) handleUploadRide(w http.ResponseWriter, r *http.Request) {
 		KmSplits:        splitsJSON,
 		SimplifiedRoute: routeJSON,
 		Climbs:          climbsJSON,
+		SensorSummary:   sensorsJSON,
 	})
 	if err != nil {
 		_ = s.store.DeleteGPX(r.Context(), objectKey)
@@ -308,7 +329,7 @@ func (s *Server) handleDownloadGPX(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(data)
 }
 
-func marshalAnalysisJSON(a *telemetryv1.RideAnalysis) ([]byte, []byte, []byte) {
+func marshalAnalysisJSON(a *telemetryv1.RideAnalysis) ([]byte, []byte, []byte, []byte) {
 	splits := make([]splitDTO, len(a.GetKmSplits()))
 	for i, sp := range a.GetKmSplits() {
 		splits[i] = splitDTO{
@@ -323,12 +344,15 @@ func marshalAnalysisJSON(a *telemetryv1.RideAnalysis) ([]byte, []byte, []byte) {
 	route := make([]geoPointDTO, len(a.GetSimplifiedRoute()))
 	for i, pt := range a.GetSimplifiedRoute() {
 		route[i] = geoPointDTO{
-			Lat:        pt.GetLatitude(),
-			Lon:        pt.GetLongitude(),
-			ElevationM: pt.GetElevationM(),
-			DistanceKm: pt.GetDistanceKm(),
-			GradePct:   pt.GetGradePct(),
-			SpeedKmh:   pt.GetSpeedKmh(),
+			Lat:          pt.GetLatitude(),
+			Lon:          pt.GetLongitude(),
+			ElevationM:   pt.GetElevationM(),
+			DistanceKm:   pt.GetDistanceKm(),
+			GradePct:     pt.GetGradePct(),
+			SpeedKmh:     pt.GetSpeedKmh(),
+			HeartRateBpm: pt.GetHeartRateBpm(),
+			CadenceRpm:   pt.GetCadenceRpm(),
+			PowerWatts:   pt.GetPowerWatts(),
 		}
 	}
 
@@ -346,10 +370,36 @@ func marshalAnalysisJSON(a *telemetryv1.RideAnalysis) ([]byte, []byte, []byte) {
 		}
 	}
 
+	var sensors sensorSummaryDTO
+	if pbS := a.GetSensors(); pbS != nil {
+		sensors = sensorSummaryDTO{
+			AvgHeartRateBpm: pbS.GetAvgHeartRateBpm(),
+			MaxHeartRateBpm: pbS.GetMaxHeartRateBpm(),
+			AvgCadenceRpm:   pbS.GetAvgCadenceRpm(),
+			AvgPowerWatts:   pbS.GetAvgPowerWatts(),
+			MaxPowerWatts:   pbS.GetMaxPowerWatts(),
+			HRZones:         toZoneDTOs(pbS.GetHrZones()),
+			PowerZones:      toZoneDTOs(pbS.GetPowerZones()),
+		}
+	}
+
 	splitsJSON, _ := json.Marshal(splits)
 	routeJSON, _ := json.Marshal(route)
 	climbsJSON, _ := json.Marshal(climbs)
-	return splitsJSON, routeJSON, climbsJSON
+	sensorsJSON, _ := json.Marshal(sensors)
+	return splitsJSON, routeJSON, climbsJSON, sensorsJSON
+}
+
+func toZoneDTOs(in []*telemetryv1.ZoneBucket) []zoneBucketDTO {
+	out := make([]zoneBucketDTO, len(in))
+	for i, z := range in {
+		out[i] = zoneBucketDTO{
+			Label:       z.GetLabel(),
+			DurationSec: z.GetDurationSec(),
+			Percentage:  z.GetPercentage(),
+		}
+	}
+	return out
 }
 
 func toRideDetailResponse(r db.Ride) rideDetailResponse {
@@ -376,6 +426,7 @@ func toRideDetailResponse(r db.Ride) rideDetailResponse {
 		KmSplits:        json.RawMessage(r.KmSplits),
 		SimplifiedRoute: json.RawMessage(r.SimplifiedRoute),
 		Climbs:          json.RawMessage(r.Climbs),
+		Sensors:         json.RawMessage(r.SensorSummary),
 		CreatedAt:       r.CreatedAt,
 	}
 }

@@ -71,12 +71,15 @@ func (s *TelemetryServer) AnalyzeTrack(stream grpc.ClientStreamingServer[telemet
 	pbRoute := make([]*telemetryv1.GeoPoint, len(res.SimplifiedRoute))
 	for i, pt := range res.SimplifiedRoute {
 		pbRoute[i] = &telemetryv1.GeoPoint{
-			Latitude:   pt.Lat,
-			Longitude:  pt.Lon,
-			ElevationM: pt.Elevation,
-			DistanceKm: pt.DistanceKm,
-			GradePct:   pt.GradePct,
-			SpeedKmh:   pt.SpeedKmh,
+			Latitude:     pt.Lat,
+			Longitude:    pt.Lon,
+			ElevationM:   pt.Elevation,
+			DistanceKm:   pt.DistanceKm,
+			GradePct:     pt.GradePct,
+			SpeedKmh:     pt.SpeedKmh,
+			HeartRateBpm: pt.HeartRate,
+			CadenceRpm:   pt.Cadence,
+			PowerWatts:   pt.Power,
 		}
 	}
 
@@ -92,6 +95,16 @@ func (s *TelemetryServer) AnalyzeTrack(stream grpc.ClientStreamingServer[telemet
 			MaxGradePct:    cl.MaxGradePct,
 			Category:       cl.Category,
 		}
+	}
+
+	pbSensors := &telemetryv1.SensorSummary{
+		AvgHeartRateBpm: res.Sensors.AvgHeartRateBpm,
+		MaxHeartRateBpm: res.Sensors.MaxHeartRateBpm,
+		AvgCadenceRpm:   res.Sensors.AvgCadenceRpm,
+		AvgPowerWatts:   res.Sensors.AvgPowerWatts,
+		MaxPowerWatts:   res.Sensors.MaxPowerWatts,
+		HrZones:         toPBZones(res.Sensors.HRZones),
+		PowerZones:      toPBZones(res.Sensors.PowerZones),
 	}
 
 	s.log.Info("analyzed track",
@@ -114,7 +127,20 @@ func (s *TelemetryServer) AnalyzeTrack(stream grpc.ClientStreamingServer[telemet
 		KmSplits:        pbSplits,
 		SimplifiedRoute: pbRoute,
 		Climbs:          pbClimbs,
+		Sensors:         pbSensors,
 	})
+}
+
+func toPBZones(buckets []metrics.ZoneBucket) []*telemetryv1.ZoneBucket {
+	out := make([]*telemetryv1.ZoneBucket, len(buckets))
+	for i, b := range buckets {
+		out[i] = &telemetryv1.ZoneBucket{
+			Label:       b.Label,
+			DurationSec: b.DurationSec,
+			Percentage:  b.Percentage,
+		}
+	}
+	return out
 }
 
 func requestIDFromContext(ctx context.Context) string {

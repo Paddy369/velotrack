@@ -52,4 +52,5 @@ type Ride struct {
 	CreatedAt       time.Time   `json:"created_at"`
 	Climbs          []byte      `json:"climbs"`
 	BikeID          pgtype.UUID `json:"bike_id"`
+	SensorSummary   []byte      `json:"sensor_summary"`
 }
