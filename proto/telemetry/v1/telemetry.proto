@@ -4,6 +4,7 @@ package telemetry.v1;
 
 service TelemetryService {
   rpc AnalyzeTrack(stream TrackPoint) returns (RideAnalysis);
+  rpc CompareRides(CompareRequest) returns (CompareResult);
 }
 
 message TrackPoint {
@@ -75,4 +76,37 @@ message RideAnalysis {
   repeated GeoPoint simplified_route = 9;
   repeated Climb climbs = 10;
   SensorSummary sensors = 11;
+}
+
+message CompareRequest {
+  string base_ride_id = 1;
+  string target_ride_id = 2;
+  double base_distance_km = 3;
+  double target_distance_km = 4;
+  int64 base_moving_time_sec = 5;
+  int64 target_moving_time_sec = 6;
+  double base_avg_speed_kmh = 7;
+  double target_avg_speed_kmh = 8;
+  double base_elevation_gain_m = 9;
+  double target_elevation_gain_m = 10;
+  repeated Split base_splits = 11;
+  repeated Split target_splits = 12;
+}
+
+message SplitDelta {
+  int32 km_index = 1;
+  int64 base_duration_sec = 2;
+  int64 target_duration_sec = 3;
+  int64 delta_sec = 4;
+  int64 cumulative_delta_sec = 5;
+  double speed_diff_kmh = 6;
+}
+
+message CompareResult {
+  double distance_diff_km = 1;
+  int64 moving_time_diff_sec = 2;
+  double avg_speed_diff_kmh = 3;
+  double elevation_gain_diff_m = 4;
+  string faster_ride_id = 5;
+  repeated SplitDelta split_deltas = 6;
 }

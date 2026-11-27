@@ -20,6 +20,7 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	TelemetryService_AnalyzeTrack_FullMethodName = "/telemetry.v1.TelemetryService/AnalyzeTrack"
+	TelemetryService_CompareRides_FullMethodName = "/telemetry.v1.TelemetryService/CompareRides"
 )
 
 // TelemetryServiceClient is the client API for TelemetryService service.
@@ -27,6 +28,7 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type TelemetryServiceClient interface {
 	AnalyzeTrack(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[TrackPoint, RideAnalysis], error)
+	CompareRides(ctx context.Context, in *CompareRequest, opts ...grpc.CallOption) (*CompareResult, error)
 }
 
 type telemetryServiceClient struct {
@@ -50,11 +52,22 @@ func (c *telemetryServiceClient) AnalyzeTrack(ctx context.Context, opts ...grpc.
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type TelemetryService_AnalyzeTrackClient = grpc.ClientStreamingClient[TrackPoint, RideAnalysis]
 
+func (c *telemetryServiceClient) CompareRides(ctx context.Context, in *CompareRequest, opts ...grpc.CallOption) (*CompareResult, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CompareResult)
+	err := c.cc.Invoke(ctx, TelemetryService_CompareRides_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // TelemetryServiceServer is the server API for TelemetryService service.
 // All implementations must embed UnimplementedTelemetryServiceServer
 // for forward compatibility.
 type TelemetryServiceServer interface {
 	AnalyzeTrack(grpc.ClientStreamingServer[TrackPoint, RideAnalysis]) error
+	CompareRides(context.Context, *CompareRequest) (*CompareResult, error)
 	mustEmbedUnimplementedTelemetryServiceServer()
 }
 
@@ -67,6 +80,9 @@ type UnimplementedTelemetryServiceServer struct{}
 
 func (UnimplementedTelemetryServiceServer) AnalyzeTrack(grpc.ClientStreamingServer[TrackPoint, RideAnalysis]) error {
 	return status.Errorf(codes.Unimplemented, "method AnalyzeTrack not implemented")
+}
+func (UnimplementedTelemetryServiceServer) CompareRides(context.Context, *CompareRequest) (*CompareResult, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CompareRides not implemented")
 }
 func (UnimplementedTelemetryServiceServer) mustEmbedUnimplementedTelemetryServiceServer() {}
 func (UnimplementedTelemetryServiceServer) testEmbeddedByValue()                          {}
@@ -96,13 +112,36 @@ func _TelemetryService_AnalyzeTrack_Handler(srv interface{}, stream grpc.ServerS
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type TelemetryService_AnalyzeTrackServer = grpc.ClientStreamingServer[TrackPoint, RideAnalysis]
 
+func _TelemetryService_CompareRides_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CompareRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TelemetryServiceServer).CompareRides(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TelemetryService_CompareRides_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TelemetryServiceServer).CompareRides(ctx, req.(*CompareRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // TelemetryService_ServiceDesc is the grpc.ServiceDesc for TelemetryService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var TelemetryService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "telemetry.v1.TelemetryService",
 	HandlerType: (*TelemetryServiceServer)(nil),
-	Methods:     []grpc.MethodDesc{},
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "CompareRides",
+			Handler:    _TelemetryService_CompareRides_Handler,
+		},
+	},
 	Streams: []grpc.StreamDesc{
 		{
 			StreamName:    "AnalyzeTrack",

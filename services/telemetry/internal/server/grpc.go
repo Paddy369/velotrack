@@ -131,6 +131,74 @@ func (s *TelemetryServer) AnalyzeTrack(stream grpc.ClientStreamingServer[telemet
 	})
 }
 
+func (s *TelemetryServer) CompareRides(ctx context.Context, req *telemetryv1.CompareRequest) (*telemetryv1.CompareResult, error) {
+	reqID := requestIDFromContext(ctx)
+	if req.GetBaseRideId() == "" || req.GetTargetRideId() == "" {
+		return nil, status.Error(codes.InvalidArgument, "base_ride_id and target_ride_id are required")
+	}
+
+	res := metrics.Compare(
+		metrics.RideCompareInput{
+			RideID:         req.GetBaseRideId(),
+			DistanceKm:     req.GetBaseDistanceKm(),
+			MovingTimeSec:  req.GetBaseMovingTimeSec(),
+			AvgSpeedKmh:    req.GetBaseAvgSpeedKmh(),
+			ElevationGainM: req.GetBaseElevationGainM(),
+			Splits:         fromPBSplits(req.GetBaseSplits()),
+		},
+		metrics.RideCompareInput{
+			RideID:         req.GetTargetRideId(),
+			DistanceKm:     req.GetTargetDistanceKm(),
+			MovingTimeSec:  req.GetTargetMovingTimeSec(),
+			AvgSpeedKmh:    req.GetTargetAvgSpeedKmh(),
+			ElevationGainM: req.GetTargetElevationGainM(),
+			Splits:         fromPBSplits(req.GetTargetSplits()),
+		},
+	)
+
+	deltas := make([]*telemetryv1.SplitDelta, len(res.SplitDeltas))
+	for i, d := range res.SplitDeltas {
+		deltas[i] = &telemetryv1.SplitDelta{
+			KmIndex:            d.KmIndex,
+			BaseDurationSec:    d.BaseDurationSec,
+			TargetDurationSec:  d.TargetDurationSec,
+			DeltaSec:           d.DeltaSec,
+			CumulativeDeltaSec: d.CumulativeDeltaSec,
+			SpeedDiffKmh:       d.SpeedDiffKmh,
+		}
+	}
+
+	s.log.Info("compared rides",
+		"request_id", reqID,
+		"base_ride_id", req.GetBaseRideId(),
+		"target_ride_id", req.GetTargetRideId(),
+		"splits_compared", len(deltas),
+	)
+
+	return &telemetryv1.CompareResult{
+		DistanceDiffKm:     res.DistanceDiffKm,
+		MovingTimeDiffSec:  res.MovingTimeDiffSec,
+		AvgSpeedDiffKmh:    res.AvgSpeedDiffKmh,
+		ElevationGainDiffM: res.ElevationGainDiffM,
+		FasterRideId:       res.FasterRideID,
+		SplitDeltas:        deltas,
+	}, nil
+}
+
+func fromPBSplits(in []*telemetryv1.Split) []metrics.Split {
+	out := make([]metrics.Split, len(in))
+	for i, sp := range in {
+		out[i] = metrics.Split{
+			KmIndex:       sp.GetKmIndex(),
+			DistanceKm:    sp.GetDistanceKm(),
+			DurationSec:   sp.GetDurationSec(),
+			AvgSpeedKmh:   sp.GetAvgSpeedKmh(),
+			ElevationDiff: sp.GetElevationDiffM(),
+		}
+	}
+	return out
+}
+
 func toPBZones(buckets []metrics.ZoneBucket) []*telemetryv1.ZoneBucket {
 	out := make([]*telemetryv1.ZoneBucket, len(buckets))
 	for i, b := range buckets {

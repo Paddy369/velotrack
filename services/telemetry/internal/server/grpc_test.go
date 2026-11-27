@@ -91,3 +91,33 @@ func TestAnalyzeTrackRejectsTooFewPoints(t *testing.T) {
 		t.Fatalf("got code %v, want InvalidArgument", status.Code(err))
 	}
 }
+
+func TestCompareRidesUnary(t *testing.T) {
+	client := setupTestClient(t)
+
+	resp, err := client.CompareRides(context.Background(), &telemetryv1.CompareRequest{
+		BaseRideId:        "r1",
+		TargetRideId:      "r2",
+		BaseDistanceKm:    10.0,
+		TargetDistanceKm:  10.0,
+		BaseMovingTimeSec: 1200,
+		TargetMovingTimeSec: 1140,
+		BaseAvgSpeedKmh:   30.0,
+		TargetAvgSpeedKmh: 31.6,
+		BaseSplits: []*telemetryv1.Split{
+			{KmIndex: 1, DurationSec: 120, AvgSpeedKmh: 30.0},
+		},
+		TargetSplits: []*telemetryv1.Split{
+			{KmIndex: 1, DurationSec: 114, AvgSpeedKmh: 31.6},
+		},
+	})
+	if err != nil {
+		t.Fatalf("CompareRides() error: %v", err)
+	}
+	if resp.GetFasterRideId() != "r2" {
+		t.Fatalf("FasterRideId = %q, want r2", resp.GetFasterRideId())
+	}
+	if len(resp.GetSplitDeltas()) != 1 || resp.GetSplitDeltas()[0].GetDeltaSec() != -6 {
+		t.Fatalf("unexpected split deltas: %+v", resp.GetSplitDeltas())
+	}
+}

@@ -15,6 +15,7 @@ const RequestIDHeader = "x-request-id"
 
 type Analyzer interface {
 	AnalyzeTrack(ctx context.Context, requestID string, points []gpx.TrackPoint) (*telemetryv1.RideAnalysis, error)
+	CompareRides(ctx context.Context, requestID string, req *telemetryv1.CompareRequest) (*telemetryv1.CompareResult, error)
 }
 
 type Client struct {
@@ -69,6 +70,17 @@ func (c *Client) AnalyzeTrack(ctx context.Context, requestID string, points []gp
 	resp, err := stream.CloseAndRecv()
 	if err != nil {
 		return nil, fmt.Errorf("receive analysis: %w", err)
+	}
+	return resp, nil
+}
+
+func (c *Client) CompareRides(ctx context.Context, requestID string, req *telemetryv1.CompareRequest) (*telemetryv1.CompareResult, error) {
+	if requestID != "" {
+		ctx = metadata.AppendToOutgoingContext(ctx, RequestIDHeader, requestID)
+	}
+	resp, err := c.rpc.CompareRides(ctx, req)
+	if err != nil {
+		return nil, fmt.Errorf("CompareRides rpc: %w", err)
 	}
 	return resp, nil
 }

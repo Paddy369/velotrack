@@ -58,3 +58,16 @@ LIMIT $1 OFFSET $2;
 -- name: DeleteRide :exec
 DELETE FROM rides
 WHERE id = $1;
+
+-- name: ListHeatmapRoutes :many
+SELECT
+    id,
+    title,
+    activity_type,
+    started_at,
+    distance_km,
+    simplified_route
+FROM rides
+WHERE (sqlc.narg('activity_type')::text IS NULL OR activity_type = sqlc.narg('activity_type'))
+ORDER BY started_at DESC
+LIMIT 200;

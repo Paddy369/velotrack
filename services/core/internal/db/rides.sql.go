@@ -153,6 +153,56 @@ func (q *Queries) GetRide(ctx context.Context, id uuid.UUID) (Ride, error) {
 	return i, err
 }
 
+const listHeatmapRoutes = `-- name: ListHeatmapRoutes :many
+SELECT
+    id,
+    title,
+    activity_type,
+    started_at,
+    distance_km,
+    simplified_route
+FROM rides
+WHERE ($1::text IS NULL OR activity_type = $1)
+ORDER BY started_at DESC
+LIMIT 200
+`
+
+type ListHeatmapRoutesRow struct {
+	ID              uuid.UUID `json:"id"`
+	Title           string    `json:"title"`
+	ActivityType    string    `json:"activity_type"`
+	StartedAt       time.Time `json:"started_at"`
+	DistanceKm      float64   `json:"distance_km"`
+	SimplifiedRoute []byte    `json:"simplified_route"`
+}
+
+func (q *Queries) ListHeatmapRoutes(ctx context.Context, activityType pgtype.Text) ([]ListHeatmapRoutesRow, error) {
+	rows, err := q.db.Query(ctx, listHeatmapRoutes, activityType)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListHeatmapRoutesRow{}
+	for rows.Next() {
+		var i ListHeatmapRoutesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Title,
+			&i.ActivityType,
+			&i.StartedAt,
+			&i.DistanceKm,
+			&i.SimplifiedRoute,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listRides = `-- name: ListRides :many
 SELECT
     id,

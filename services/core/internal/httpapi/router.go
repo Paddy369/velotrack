@@ -10,6 +10,7 @@ import (
 	"github.com/Paddy369/velotrack/services/core/internal/storage"
 	"github.com/Paddy369/velotrack/services/core/internal/telemetryclient"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type RideRepository interface {
@@ -17,6 +18,7 @@ type RideRepository interface {
 	GetRide(ctx context.Context, id uuid.UUID) (db.Ride, error)
 	ListRides(ctx context.Context, arg db.ListRidesParams) ([]db.ListRidesRow, error)
 	DeleteRide(ctx context.Context, id uuid.UUID) error
+	ListHeatmapRoutes(ctx context.Context, activityType pgtype.Text) ([]db.ListHeatmapRoutesRow, error)
 	CreateBike(ctx context.Context, arg db.CreateBikeParams) (db.Bike, error)
 	ListBikes(ctx context.Context) ([]db.Bike, error)
 	DeleteBike(ctx context.Context, id uuid.UUID) error
@@ -51,10 +53,12 @@ func (s *Server) Handler() http.Handler {
 	})
 
 	mux.HandleFunc("POST /api/v1/rides", s.handleUploadRide)
+	mux.HandleFunc("POST /api/v1/rides/compare", s.handleCompareRides)
 	mux.HandleFunc("GET /api/v1/rides", s.handleListRides)
 	mux.HandleFunc("GET /api/v1/rides/{id}", s.handleGetRide)
 	mux.HandleFunc("DELETE /api/v1/rides/{id}", s.handleDeleteRide)
 	mux.HandleFunc("GET /api/v1/rides/{id}/gpx", s.handleDownloadGPX)
+	mux.HandleFunc("GET /api/v1/heatmap", s.handleHeatmap)
 
 	mux.HandleFunc("GET /api/v1/bikes", s.handleListBikes)
 	mux.HandleFunc("POST /api/v1/bikes", s.handleCreateBike)
