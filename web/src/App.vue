@@ -11,6 +11,8 @@ import { RouterLink, RouterView } from 'vue-router'
       </RouterLink>
       <nav class="nav">
         <RouterLink to="/">Activities</RouterLink>
+        <RouterLink to="/heatmap">Heatmap</RouterLink>
+        <RouterLink to="/compare">Compare</RouterLink>
         <RouterLink to="/garage">Garage</RouterLink>
       </nav>
     </div>

@@ -6,6 +6,7 @@ import { api, formatDate, formatDuration } from '@/api/client'
 import RideMap, { type ColorMode } from '@/components/RideMap.vue'
 import ElevationChart from '@/components/ElevationChart.vue'
 import SplitsTable from '@/components/SplitsTable.vue'
+import ZoneChart from '@/components/ZoneChart.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -73,6 +74,18 @@ onMounted(() => {
         <span>Max Speed</span>
         <strong>{{ store.currentRide.max_speed_kmh.toFixed(1) }} km/h</strong>
       </div>
+      <div v-if="store.currentRide.sensors?.avg_heart_rate_bpm" class="card metric">
+        <span>Avg / Max HR</span>
+        <strong>{{ store.currentRide.sensors.avg_heart_rate_bpm }} / {{ store.currentRide.sensors.max_heart_rate_bpm }} bpm</strong>
+      </div>
+      <div v-if="store.currentRide.sensors?.avg_power_watts" class="card metric">
+        <span>Avg / Max Power</span>
+        <strong>{{ store.currentRide.sensors.avg_power_watts }} / {{ store.currentRide.sensors.max_power_watts }} W</strong>
+      </div>
+      <div v-if="store.currentRide.sensors?.avg_cadence_rpm" class="card metric">
+        <span>Avg Cadence</span>
+        <strong>{{ store.currentRide.sensors.avg_cadence_rpm }} rpm</strong>
+      </div>
     </div>
 
     <div class="map-controls">
@@ -92,6 +105,24 @@ onMounted(() => {
       :points="store.currentRide.simplified_route"
       @hover="(idx) => (hoveredIdx = idx)"
     />
+
+    <div
+      v-if="(store.currentRide.sensors?.hr_zones?.length || 0) > 0 || (store.currentRide.sensors?.power_zones?.length || 0) > 0"
+      class="zones-grid"
+    >
+      <ZoneChart
+        v-if="store.currentRide.sensors?.hr_zones?.length"
+        title="Heart Rate Zones"
+        :subtitle="`Avg ${store.currentRide.sensors.avg_heart_rate_bpm} bpm`"
+        :buckets="store.currentRide.sensors.hr_zones"
+      />
+      <ZoneChart
+        v-if="store.currentRide.sensors?.power_zones?.length"
+        title="Power Zones"
+        :subtitle="`Avg ${store.currentRide.sensors.avg_power_watts} W`"
+        :buckets="store.currentRide.sensors.power_zones"
+      />
+    </div>
 
     <div v-if="store.currentRide.climbs && store.currentRide.climbs.length > 0" class="card">
       <h3>Detected Climbs</h3>
@@ -201,6 +232,12 @@ h3 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 0.75rem;
+}
+
+.zones-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 0.9rem;
 }
 
 .climb-item {

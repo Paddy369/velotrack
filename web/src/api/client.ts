@@ -1,4 +1,11 @@
-import type { Bike, BikeComponent, RideDetail, RideSummary } from '@/types'
+import type {
+  Bike,
+  BikeComponent,
+  CompareResponse,
+  HeatmapRoute,
+  RideDetail,
+  RideSummary
+} from '@/types'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
 
@@ -106,6 +113,20 @@ export const api = {
       `/api/v1/bikes/${encodeURIComponent(bikeId)}/components/${encodeURIComponent(componentId)}`,
       { method: 'DELETE' }
     )
+  },
+
+  async getHeatmap(activityType?: string): Promise<HeatmapRoute[]> {
+    const qs = activityType ? `?activity_type=${encodeURIComponent(activityType)}` : ''
+    const data = await request<{ routes: HeatmapRoute[] }>(`/api/v1/heatmap${qs}`)
+    return data.routes ?? []
+  },
+
+  async compareRides(baseRideId: string, targetRideId: string): Promise<CompareResponse> {
+    return request<CompareResponse>('/api/v1/rides/compare', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ base_ride_id: baseRideId, target_ride_id: targetRideId })
+    })
   }
 }
 

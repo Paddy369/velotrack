@@ -13,6 +13,54 @@ export interface GeoPoint {
   distance_km: number
   grade_pct: number
   speed_kmh: number
+  heart_rate_bpm?: number
+  cadence_rpm?: number
+  power_watts?: number
+}
+
+export interface ZoneBucket {
+  label: string
+  duration_sec: number
+  percentage: number
+}
+
+export interface SensorSummary {
+  avg_heart_rate_bpm: number
+  max_heart_rate_bpm: number
+  avg_cadence_rpm: number
+  avg_power_watts: number
+  max_power_watts: number
+  hr_zones: ZoneBucket[]
+  power_zones: ZoneBucket[]
+}
+
+export interface HeatmapRoute {
+  id: string
+  title: string
+  activity_type: string
+  started_at: string
+  distance_km: number
+  points: GeoPoint[]
+}
+
+export interface SplitDelta {
+  km_index: number
+  base_duration_sec: number
+  target_duration_sec: number
+  delta_sec: number
+  cumulative_delta_sec: number
+  speed_diff_kmh: number
+}
+
+export interface CompareResponse {
+  base_ride: RideDetail
+  target_ride: RideDetail
+  distance_diff_km: number
+  moving_time_diff_sec: number
+  avg_speed_diff_kmh: number
+  elevation_gain_diff_m: number
+  faster_ride_id: string
+  split_deltas: SplitDelta[]
 }
 
 export interface Climb {
@@ -70,4 +118,5 @@ export interface RideDetail extends RideSummary {
   km_splits: Split[]
   simplified_route: GeoPoint[]
   climbs: Climb[]
+  sensors?: SensorSummary
 }
