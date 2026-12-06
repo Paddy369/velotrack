@@ -8,6 +8,8 @@ import (
 
 	telemetryv1 "github.com/Paddy369/velotrack/gen/go/telemetry/v1"
 	"github.com/Paddy369/velotrack/services/telemetry/internal/metrics"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
@@ -55,7 +57,15 @@ func (s *TelemetryServer) AnalyzeTrack(stream grpc.ClientStreamingServer[telemet
 		return status.Error(codes.InvalidArgument, "at least two trackpoints are required")
 	}
 
+	_, span := otel.Tracer("velotrack-telemetry").Start(stream.Context(), "metrics.Analyze")
 	res := metrics.Analyze(points)
+	span.SetAttributes(
+		attribute.Int("track.raw_points", len(points)),
+		attribute.Int("track.simplified_points", len(res.SimplifiedRoute)),
+		attribute.Float64("track.distance_km", res.DistanceKm),
+		attribute.Int("track.climbs_count", len(res.Climbs)),
+	)
+	span.End()
 
 	pbSplits := make([]*telemetryv1.Split, len(res.Splits))
 	for i, sp := range res.Splits {

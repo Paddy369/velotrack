@@ -15,7 +15,11 @@ import (
 	"github.com/Paddy369/velotrack/services/core/internal/httpapi"
 	"github.com/Paddy369/velotrack/services/core/internal/storage"
 	"github.com/Paddy369/velotrack/services/core/internal/telemetryclient"
+	"github.com/Paddy369/velotrack/services/core/internal/tracing"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
+	"google.golang.org/grpc"
 )
 
 func main() {
@@ -27,6 +31,13 @@ func main() {
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+
+	shutdownTracing, err := tracing.Init(ctx, "velotrack-core", cfg.OTLPEndpoint)
+	if err != nil {
+		log.Warn("failed initializing tracing, continuing without traces", "error", err)
+	} else {
+		defer func() { _ = shutdownTracing(context.Background()) }()
+	}
 
 	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
 	if err != nil {
@@ -50,7 +61,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	telemetryClient, err := telemetryclient.Dial(cfg.TelemetryGRPCAddr)
+	telemetryClient, err := telemetryclient.Dial(cfg.TelemetryGRPCAddr, grpc.WithStatsHandler(otelgrpc.NewClientHandler()))
 	if err != nil {
 		log.Error("failed dialing telemetry service", "addr", cfg.TelemetryGRPCAddr, "error", err)
 		os.Exit(1)
@@ -62,7 +73,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              cfg.HTTPAddr,
-		Handler:           apiServer.Handler(),
+		Handler:           otelhttp.NewHandler(apiServer.Handler(), "core-http"),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 

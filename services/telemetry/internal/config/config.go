@@ -7,14 +7,16 @@ import (
 )
 
 type Config struct {
-	ListenAddr string
-	LogLevel   slog.Level
+	ListenAddr   string
+	OTLPEndpoint string
+	LogLevel     slog.Level
 }
 
 func Load() Config {
 	return Config{
-		ListenAddr: getEnv("TELEMETRY_LISTEN_ADDR", ":50051"),
-		LogLevel:   parseLevel(getEnv("LOG_LEVEL", "info")),
+		ListenAddr:   getEnv("TELEMETRY_LISTEN_ADDR", ":50051"),
+		OTLPEndpoint: getEnv("OTEL_EXPORTER_OTLP_ENDPOINT", ""),
+		LogLevel:     parseLevel(getEnv("LOG_LEVEL", "info")),
 	}
 }
 

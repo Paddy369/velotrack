@@ -16,6 +16,7 @@ type Config struct {
 	S3SecretKey       string
 	S3Bucket          string
 	S3UseSSL          bool
+	OTLPEndpoint      string
 	LogLevel          slog.Level
 }
 
@@ -30,6 +31,7 @@ func Load() Config {
 		S3SecretKey:       getEnv("S3_SECRET_KEY", "velotrack123"),
 		S3Bucket:          getEnv("S3_BUCKET", "gpx-uploads"),
 		S3UseSSL:          useSSL,
+		OTLPEndpoint:      getEnv("OTEL_EXPORTER_OTLP_ENDPOINT", ""),
 		LogLevel:          parseLevel(getEnv("LOG_LEVEL", "info")),
 	}
 }
