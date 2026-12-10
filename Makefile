@@ -1,4 +1,4 @@
-.PHONY: proto sqlc test lint up down
+.PHONY: proto sqlc test test-integration up down
 
 proto:
 	cd proto && buf lint && buf generate
@@ -9,6 +9,9 @@ sqlc:
 test:
 	cd services/telemetry && go test -race -count=1 ./...
 	cd services/core && go test -race -count=1 ./...
+
+test-integration:
+	cd services/core && go test -tags=integration -v ./internal/db/...
 
 up:
 	docker compose up --build -d
