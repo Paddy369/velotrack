@@ -14,6 +14,7 @@ web/node_modules/
 web/.vite/
 
 # Local env & IDE
+go.work.sum
 .env
 .env.local
 .DS_Store

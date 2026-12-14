@@ -55,7 +55,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	store, err := storage.NewMinIO(ctx, cfg.S3Endpoint, cfg.S3AccessKey, cfg.S3SecretKey, cfg.S3Bucket, cfg.S3UseSSL)
+	store, err := waitForMinIO(ctx, cfg)
 	if err != nil {
 		log.Error("failed initializing MinIO storage", "error", err)
 		os.Exit(1)
@@ -107,4 +107,23 @@ func waitForDB(ctx context.Context, pool *pgxpool.Pool) error {
 		}
 	}
 	return err
+}
+
+func waitForMinIO(ctx context.Context, cfg config.Config) (*storage.MinIOStore, error) {
+	var (
+		store *storage.MinIOStore
+		err   error
+	)
+	for attempt := 0; attempt < 15; attempt++ {
+		store, err = storage.NewMinIO(ctx, cfg.S3Endpoint, cfg.S3AccessKey, cfg.S3SecretKey, cfg.S3Bucket, cfg.S3UseSSL)
+		if err == nil {
+			return store, nil
+		}
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(time.Second):
+		}
+	}
+	return nil, err
 }
