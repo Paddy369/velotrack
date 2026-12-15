@@ -15,9 +15,14 @@ web/.vite/
 
 # Local env & IDE
 go.work.sum
+imported-gpx/
+my-data/
+*.db
 .env
 .env.local
 .DS_Store
 .idea/
 .vscode/
 *.swp
+my-data/
+velotrack

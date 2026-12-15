@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="OnePlus Watch 2 (Wear OS / OHealth)"
+  xmlns="http://www.topografix.com/GPX/1/1"
+  xmlns:ns3="http://www.garmin.com/xmlschemas/TrackPointExtension/v1">
+  <metadata>
+    <name>Wallberg Ridge Trail Hike</name>
+    <time>2026-12-05T10:00:00Z</time>
+  </metadata>
+  <trk>
+    <name>Wallberg Ridge Trail Hike</name>
+    <type>Hiking</type>
+    <trkseg>
+      <trkpt lat="47.668000" lon="11.792000"><ele>792.0</ele><time>2026-12-05T10:00:00Z</time><extensions><ns3:TrackPointExtension><ns3:hr>108</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.667400" lon="11.794000"><ele>804.0</ele><time>2026-12-05T10:02:10Z</time><extensions><ns3:TrackPointExtension><ns3:hr>118</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.666800" lon="11.796000"><ele>820.0</ele><time>2026-12-05T10:04:25Z</time><extensions><ns3:TrackPointExtension><ns3:hr>126</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.666200" lon="11.798000"><ele>838.0</ele><time>2026-12-05T10:06:45Z</time><extensions><ns3:TrackPointExtension><ns3:hr>132</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.665600" lon="11.800000"><ele>858.0</ele><time>2026-12-05T10:09:10Z</time><extensions><ns3:TrackPointExtension><ns3:hr>138</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.665000" lon="11.802000"><ele>880.0</ele><time>2026-12-05T10:11:40Z</time><extensions><ns3:TrackPointExtension><ns3:hr>144</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.664400" lon="11.804000"><ele>904.0</ele><time>2026-12-05T10:14:15Z</time><extensions><ns3:TrackPointExtension><ns3:hr>149</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.663800" lon="11.806000"><ele>928.0</ele><time>2026-12-05T10:16:50Z</time><extensions><ns3:TrackPointExtension><ns3:hr>152</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.663200" lon="11.808000"><ele>952.0</ele><time>2026-12-05T10:19:25Z</time><extensions><ns3:TrackPointExtension><ns3:hr>155</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.662600" lon="11.810000"><ele>976.0</ele><time>2026-12-05T10:22:00Z</time><extensions><ns3:TrackPointExtension><ns3:hr>158</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.662000" lon="11.812000"><ele>1002.0</ele><time>2026-12-05T10:24:35Z</time><extensions><ns3:TrackPointExtension><ns3:hr>160</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.661400" lon="11.814000"><ele>1026.0</ele><time>2026-12-05T10:27:10Z</time><extensions><ns3:TrackPointExtension><ns3:hr>162</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.660800" lon="11.816000"><ele>1050.0</ele><time>2026-12-05T10:29:45Z</time><extensions><ns3:TrackPointExtension><ns3:hr>164</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.660800" lon="11.816000"><ele>1050.0</ele><time>2026-12-05T10:34:45Z</time><extensions><ns3:TrackPointExtension><ns3:hr>102</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.661800" lon="11.813500"><ele>1015.0</ele><time>2026-12-05T10:37:05Z</time><extensions><ns3:TrackPointExtension><ns3:hr>116</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.662800" lon="11.810500"><ele>972.0</ele><time>2026-12-05T10:39:40Z</time><extensions><ns3:TrackPointExtension><ns3:hr>118</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.663800" lon="11.807500"><ele>930.0</ele><time>2026-12-05T10:42:15Z</time><extensions><ns3:TrackPointExtension><ns3:hr>117</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.664800" lon="11.804500"><ele>890.0</ele><time>2026-12-05T10:44:50Z</time><extensions><ns3:TrackPointExtension><ns3:hr>115</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.665800" lon="11.801500"><ele>852.0</ele><time>2026-12-05T10:47:25Z</time><extensions><ns3:TrackPointExtension><ns3:hr>114</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.666800" lon="11.798500"><ele>822.0</ele><time>2026-12-05T10:49:55Z</time><extensions><ns3:TrackPointExtension><ns3:hr>112</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.667500" lon="11.795000"><ele>804.0</ele><time>2026-12-05T10:52:30Z</time><extensions><ns3:TrackPointExtension><ns3:hr>110</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="47.668000" lon="11.792000"><ele>792.0</ele><time>2026-12-05T10:54:55Z</time><extensions><ns3:TrackPointExtension><ns3:hr>108</ns3:hr></ns3:TrackPointExtension></extensions></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

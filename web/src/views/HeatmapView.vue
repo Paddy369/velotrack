@@ -67,8 +67,8 @@ function renderHeatmap() {
 onMounted(() => {
   if (mapEl.value) {
     map = L.map(mapEl.value, { scrollWheelZoom: true }).setView([48.137, 11.576], 11)
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19
     }).addTo(map)
     layerGroup = L.layerGroup().addTo(map)
@@ -147,5 +147,10 @@ onBeforeUnmount(() => {
   border-radius: var(--radius);
   border: 1px solid var(--border);
   overflow: hidden;
+  background: #1a1d24;
+}
+
+.heatmap-canvas :deep(.leaflet-tile-pane) {
+  filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(88%) saturate(55%);
 }
 </style>

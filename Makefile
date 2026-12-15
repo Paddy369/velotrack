@@ -1,4 +1,4 @@
-.PHONY: proto sqlc test test-integration up down
+.PHONY: proto sqlc test test-integration seed-demo unseed-demo up down
 
 proto:
 	cd proto && buf lint && buf generate
@@ -12,6 +12,12 @@ test:
 
 test-integration:
 	cd services/core && go test -tags=integration -v ./internal/db/...
+
+seed-demo:
+	bash scripts/seed-demo.sh
+
+unseed-demo:
+	bash scripts/unseed-demo.sh
 
 up:
 	docker compose up --build -d

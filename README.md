@@ -72,5 +72,6 @@ cd web && npm install && npm run dev
 
 ## Documentation
 
+- [Project Guide (Usage, Architecture & Details)](docs/PROJECT_GUIDE.md)
 - [Architecture & 12-Factor Notes](docs/architecture.md)
 - [OnePlus Watch / Wear OS GPX Export Guide](docs/wearos-export.md)

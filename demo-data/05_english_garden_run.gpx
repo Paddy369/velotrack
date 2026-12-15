@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="OnePlus Watch 2 (Wear OS / OHealth)"
+  xmlns="http://www.topografix.com/GPX/1/1"
+  xmlns:ns3="http://www.garmin.com/xmlschemas/TrackPointExtension/v1">
+  <metadata>
+    <name>English Garden Tempo Run</name>
+    <time>2026-11-22T09:05:00Z</time>
+  </metadata>
+  <trk>
+    <name>English Garden Tempo Run</name>
+    <type>Outdoor Running</type>
+    <trkseg>
+      <trkpt lat="48.149500" lon="11.588000"><ele>511.0</ele><time>2026-11-22T09:05:00Z</time><extensions><ns3:TrackPointExtension><ns3:hr>134</ns3:hr><ns3:cad>172</ns3:cad></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="48.151800" lon="11.590200"><ele>512.0</ele><time>2026-11-22T09:06:34Z</time><extensions><ns3:TrackPointExtension><ns3:hr>146</ns3:hr><ns3:cad>174</ns3:cad></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="48.154200" lon="11.592400"><ele>513.0</ele><time>2026-11-22T09:08:10Z</time><extensions><ns3:TrackPointExtension><ns3:hr>152</ns3:hr><ns3:cad>176</ns3:cad></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="48.156600" lon="11.594600"><ele>514.0</ele><time>2026-11-22T09:09:44Z</time><extensions><ns3:TrackPointExtension><ns3:hr>157</ns3:hr><ns3:cad>177</ns3:cad></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="48.159000" lon="11.596800"><ele>515.0</ele><time>2026-11-22T09:11:18Z</time><extensions><ns3:TrackPointExtension><ns3:hr>161</ns3:hr><ns3:cad>178</ns3:cad></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="48.161400" lon="11.599200"><ele>516.0</ele><time>2026-11-22T09:12:52Z</time><extensions><ns3:TrackPointExtension><ns3:hr>165</ns3:hr><ns3:cad>179</ns3:cad></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="48.163800" lon="11.601500"><ele>515.0</ele><time>2026-11-22T09:14:24Z</time><extensions><ns3:TrackPointExtension><ns3:hr>168</ns3:hr><ns3:cad>180</ns3:cad></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="48.166000" lon="11.604200"><ele>513.0</ele><time>2026-11-22T09:15:56Z</time><extensions><ns3:TrackPointExtension><ns3:hr>170</ns3:hr><ns3:cad>180</ns3:cad></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="48.167800" lon="11.607500"><ele>511.0</ele><time>2026-11-22T09:17:28Z</time><extensions><ns3:TrackPointExtension><ns3:hr>172</ns3:hr><ns3:cad>181</ns3:cad></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="48.166500" lon="11.610800"><ele>510.0</ele><time>2026-11-22T09:18:56Z</time><extensions><ns3:TrackPointExtension><ns3:hr>173</ns3:hr><ns3:cad>181</ns3:cad></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="48.164200" lon="11.609500"><ele>511.0</ele><time>2026-11-22T09:20:20Z</time><extensions><ns3:TrackPointExtension><ns3:hr>174</ns3:hr><ns3:cad>182</ns3:cad></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="48.161800" lon="11.607200"><ele>512.0</ele><time>2026-11-22T09:21:50Z</time><extensions><ns3:TrackPointExtension><ns3:hr>175</ns3:hr><ns3:cad>182</ns3:cad></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="48.159400" lon="11.604800"><ele>513.0</ele><time>2026-11-22T09:23:20Z</time><extensions><ns3:TrackPointExtension><ns3:hr>176</ns3:hr><ns3:cad>181</ns3:cad></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="48.157000" lon="11.602200"><ele>513.0</ele><time>2026-11-22T09:24:50Z</time><extensions><ns3:TrackPointExtension><ns3:hr>175</ns3:hr><ns3:cad>180</ns3:cad></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="48.154600" lon="11.599400"><ele>512.0</ele><time>2026-11-22T09:26:22Z</time><extensions><ns3:TrackPointExtension><ns3:hr>172</ns3:hr><ns3:cad>179</ns3:cad></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="48.152400" lon="11.596400"><ele>512.0</ele><time>2026-11-22T09:27:56Z</time><extensions><ns3:TrackPointExtension><ns3:hr>169</ns3:hr><ns3:cad>178</ns3:cad></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="48.150600" lon="11.592400"><ele>511.0</ele><time>2026-11-22T09:29:36Z</time><extensions><ns3:TrackPointExtension><ns3:hr>166</ns3:hr><ns3:cad>176</ns3:cad></ns3:TrackPointExtension></extensions></trkpt>
+      <trkpt lat="48.149500" lon="11.588000"><ele>511.0</ele><time>2026-11-22T09:31:16Z</time><extensions><ns3:TrackPointExtension><ns3:hr>160</ns3:hr><ns3:cad>174</ns3:cad></ns3:TrackPointExtension></extensions></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

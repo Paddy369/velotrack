@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRidesStore } from '@/stores/rides'
+import { useBikesStore } from '@/stores/bikes'
 import { api, formatDate, formatDuration } from '@/api/client'
 import RideMap, { type ColorMode } from '@/components/RideMap.vue'
 import ElevationChart from '@/components/ElevationChart.vue'
@@ -11,9 +12,16 @@ import ZoneChart from '@/components/ZoneChart.vue'
 const route = useRoute()
 const router = useRouter()
 const store = useRidesStore()
+const bikesStore = useBikesStore()
 
 const colorMode = ref<ColorMode>('grade')
 const hoveredIdx = ref<number | null>(null)
+
+const attachedBike = computed(() => {
+  const id = store.currentRide?.bike_id
+  if (!id) return null
+  return bikesStore.bikes.find((b) => b.id === id) ?? null
+})
 
 async function removeRide() {
   if (!store.currentRide) return
@@ -24,6 +32,9 @@ async function removeRide() {
 
 onMounted(() => {
   store.fetchRide(String(route.params.id))
+  if (bikesStore.bikes.length === 0) {
+    bikesStore.fetchBikes()
+  }
 })
 </script>
 
@@ -40,6 +51,7 @@ onMounted(() => {
         <p class="muted meta">
           {{ formatDate(store.currentRide.started_at) }}
           <span v-if="store.currentRide.device_name"> · {{ store.currentRide.device_name }}</span>
+          <span v-if="attachedBike"> · Bike: {{ attachedBike.name }}</span>
         </p>
         <p v-if="store.currentRide.description" class="desc">{{ store.currentRide.description }}</p>
       </div>

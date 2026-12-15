@@ -122,7 +122,7 @@ function updateHoverMarker() {
 onMounted(() => {
   if (!mapEl.value) return
   map = L.map(mapEl.value, { scrollWheelZoom: true })
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors',
     maxZoom: 19
   }).addTo(map)
